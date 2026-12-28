@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa Pronta — Agenda & Pré-Venda</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 480px; }
+    .header {
+      text-align: center; padding: 18px 14px; background: var(--card);
+      border-radius: 16px; border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block; background: rgba(245, 158, 11, 0.15); color: var(--gold);
+      padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 6px; font-size: 21px; }
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .section-title { font-size: 13px; font-weight: 800; color: var(--gold); margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .option {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px; border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+    }
+    .option.active { border-color: var(--accent); background: rgba(34, 197, 94, 0.12); }
+    .option-info { display: flex; flex-direction: column; }
+    .option-name { font-weight: 700; font-size: 14px; }
+    .option-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .option-price { font-weight: 800; color: var(--accent); font-size: 15px; white-space: nowrap; margin-left: 8px; }
+
+    /* Agenda */
+    .agenda-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .slot {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; text-align: center; cursor: pointer; font-size: 13px;
+    }
+    .slot.active { border-color: var(--accent); background: rgba(34, 197, 94, 0.18); font-weight: 700; }
+    .slot.ocupado { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; border-color: var(--danger); }
+    .slot small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .slot.ocupado small { color: var(--danger); }
+
+    /* Pagamento / Pré-venda */
+    .pay-option {
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 8px; cursor: pointer; background: #0f172a;
+    }
+    .pay-option.active { border-color: var(--gold); background: rgba(245, 158, 11, 0.1); }
+    .pay-title { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; }
+    .pay-tag { background: var(--gold); color: #0f172a; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 800; }
+    .pix-box {
+      background: #0f172a; border: 1px solid var(--gold); border-radius: 12px;
+      padding: 12px; margin-top: 10px; display: none; text-align: center;
+    }
+    .pix-key {
+      background: var(--card); padding: 8px; border-radius: 8px; font-family: monospace;
+      font-size: 13px; margin: 8px 0; word-break: break-all; border: 1px dashed var(--muted);
+    }
+    .copy-btn {
+      background: var(--gold); color: #0f172a; border: none; padding: 8px 14px;
+      border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+
+    input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 14px; margin-bottom: 8px;
+    }
+    .total-box {
+      background: #0f172a; border: 1px dashed var(--accent); border-radius: 12px;
+      padding: 14px; text-align: center; margin: 12px 0;
+    }
+    .total-old { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+    .total-val { font-size: 28px; font-weight: 800; color: var(--accent); margin: 2px 0; }
+    .total-sinal { font-size: 13px; color: var(--gold); font-weight: 700; margin-top: 4px; }
+    .cta-btn {
+      width: 100%; padding: 16px; border: none; border-radius: 12px;
+      background: var(--accent); color: #052e16; font-size: 16px; font-weight: 800;
+      cursor: pointer;
+    }
+    .cta-btn:active { background: var(--accent-dark); }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">🔥 AGENDA DE FIM DE ANO • ÚLTIMAS VAGAS</span>
+      <h1>Casa Pronta — Limpeza & Cuidado</h1>
+      <p class="subtitle">Reserve seu horário agora com desconto de pré-venda. Atendimento no local com secagem rápida, seguro para família e pets 🐾</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="btn-casa" onclick="setModo('casa')">🏡 Para Minha Casa</button>
+      <button class="tab-btn" id="btn-empresa" onclick="setModo('empresa')">🏢 Empresa / Condomínio</button>
+    </div>
+
+    <!-- PASSO 1: SERVIÇOS -->
+    <div class="card" id="sec-casa">
+      <div class="section-title">1. Escolha seu Pacote ou Serviço</div>
+      <div class="option" onclick="toggleItem(this, 'Pacote Casa Cheia (Tapete + Sofá)', 150)">
+        <div class="option-info">
+          <span class="option-name">🛋️ Pacote Casa Cheia (Visitas na Porta)</span>
+          <span class="option-desc">1 Tapete de sala + 1 Sofá (2/3 lugares) + aroma limpeza</span>
+        </div>
+        <span class="option-price">R$ 150</span>
+      </div>
+      <div class="option" onclick="toggleItem(this, 'Pacote 4 Patas+ (Família & Pets)', 160)">
+        <div class="option-info">
+          <span class="option-name">🐾 Pacote 4 Patas+ (Família & Pets)</span>
+          <span class="option-desc">1 Tapete + 1 Sofá + neutralizador de odor e pelos</span>
+        </div>
+        <span class="option-price">R$ 160</span>
+      </div>
+      <div class="option" onclick="toggleItem(this, 'Pacote Vovó & Criançada (Zero Alergia)', 170)">
+        <div class="option-info">
+          <span class="option-name">🧸 Pacote Vovó & Criançada</span>
+          <span class="option-desc">1 Tapete + 1 Colchão Casal (ou 2 Solteiro) hipoalergênico</span>
+        </div>
+        <span class="option-price">R$ 170</span>
+      </div>
+      <div class="option" onclick="toggleItem(this, 'Tapete Avulso (Tamanho Padrão)', 80)">
+        <div class="option-info">
+          <span class="option-name">🧶 Apenas Tapete (até 2,00m x 2,50m)</span>
+          <span class="option-desc">Higienização semi-seca no local sem esperar lavanderia</span>
+        </div>
+        <span class="option-price">R$ 80</span>
+      </div>
+      <div class="option" onclick="toggleItem(this, 'Lavagem de Quintal / Calçada', 120)">
+        <div class="option-info">
+          <span class="option-name">💦 Lavagem de Quintal / Varanda / Calçada</span>
+          <span class="option-desc">Remoção de limo e encardido com jato e produto</span>
+        </div>
+        <span class="option-price">R$ 120</span>
+      </div>
+    </div>
+
+    <div class="card" id="sec-empresa" style="display:none;">
+      <div class="section-title">1. Soluções para Empresas & Condomínios</div>
+      <div class="option" onclick="toggleItem(this, 'Combo Escritório (até 10 cadeiras + recepção)', 280)">
+        <div class="option-info">
+          <span class="option-name">💺 Combo Escritório / Clínica</span>
+          <span class="option-desc">Até 10 cadeiras giratórias + 1 sofá/tapete de recepção</span>
+        </div>
+        <span class="option-price">R$ 280</span>
+      </div>
+      <div class="option" onclick="toggleItem(this, 'Fachada / Calçada Comercial', 150)">
+        <div class="option-info">
+          <span class="option-name">🏢 Calçada / Entrada de Loja ou Prédio</span>
+          <span class="option-desc">Lavagem completa fora do horário comercial</span>
+        </div>
+        <span class="option-price">R$ 150</span>
+      </div>
+      <div class="option" onclick="toggleItem(this, 'Demonstração Gratuita (1 cadeira ou canto)', 0)">
+        <div class="option-info">
+          <span class="option-name">✨ Teste Gratuito no Local (5 min)</span>
+          <span class="option-desc">Faço 1 cadeira ou amostra sem compromisso pra aprovar</span>
+        </div>
+        <span class="option-price">GRÁTIS</span>
+      </div>
+    </div>
+
+    <!-- PASSO 2: AGENDA -->
+    <div class="card">
+      <div class="section-title">2. Escolha o Dia e Turno (Vagas Reais)</div>
+      <div class="agenda-grid" id="agenda-container"></div>
+    </div>
+
+    <!-- PASSO 3: PRÉ-VENDA ANTECIPADA -->
+    <div class="card">
+      <div class="section-title">3. Condição de Pagamento</div>
+
+      <div class="pay-option active" id="pay-prevenda" onclick="setPagamento('prevenda')">
+        <div class="pay-title">
+          <span>⚡ Pré-Venda Antecipada (Pix 50% Sinal)</span>
+          <span class="pay-tag">R$ 25 OFF</span>
+        </div>
+        <div class="option-desc">Trava sua vaga na agenda agora e ganha desconto máximo. O restante você paga só ao finalizar o serviço.</div>
+      </div>
+
+      <div class="pay-option" id="pay-nodia" onclick="setPagamento('nodia')">
+        <div class="pay-title">
+          <span>🤝 Pagar Somente no Dia (Após o Serviço)</span>
+          <span class="pay-tag" style="background:#334155;color:#fff;">R$ 15 OFF</span>
+        </div>
+        <div class="option-desc">Agendamento sujeito à disponibilidade do dia, pagamento no Pix ao concluir.</div>
+      </div>
+
+      <div class="pix-box" id="pix-box">
+        <div style="font-size:12px; color:var(--gold); font-weight:700;">CHAVE PIX PARA RESERVAR A VAGA:</div>
+        <div class="pix-key" id="texto-chave-pix">seu-pix-aqui@email.com</div>
+        <button class="copy-btn" onclick="copiarPix()">📋 Copiar Chave Pix</button>
+        <div style="font-size:11px; color:var(--muted); margin-top:6px;">Após copiar, clique no botão verde abaixo para enviar o pedido/comprovante no WhatsApp.</div>
+      </div>
+    </div>
+
+    <!-- PASSO 4: DADOS E CONFIRMAÇÃO -->
+    <div class="card">
+      <div class="section-title">4. Seus Dados para Confirmar</div>
+      <input type="text" id="cliente-nome" placeholder="Seu nome (ex: Ana / Clínica Saúde)" />
+      <input type="text" id="cliente-bairro" placeholder="Seu bairro ou condomínio" />
+
+      <div class="total-box">
+        <div class="total-old" id="valor-bruto">Subtotal: R$ 0</div>
+        <div class="total-val" id="valor-final">R$ 0</div>
+        <div class="total-sinal" id="valor-sinal">Selecione um serviço e um horário acima</div>
+      </div>
+
+      <button class="cta-btn" onclick="enviarPedido()">
+        📲 Confirmar Agendamento no WhatsApp
+      </button>
+    </div>
+
+    <div class="footer">
+      Atendimento direto por <strong>Marcelo</strong> • Campinas e Região<br/>
+      Produtos neutros seguros para crianças e pets 🐾
+    </div>
+  </div>
+
+  <script>
+    // ================= CONFIGURAÇÃO RÁPIDA =================
+    const SEU_WHATSAPP = "5519999999999";       // Seu DDD + Número (só dígitos)
+    const SUA_CHAVE_PIX = "19999999999";        // Sua chave Pix (CPF, celular ou e-mail)
+    const TELEGRAM_BOT_TOKEN = "";              // Opcional: token do seu bot
+    const TELEGRAM_CHAT_ID = "";                // Opcional: seu chat_id
+
+    // Controle sua agenda aqui (status: "livre" ou "ocupado")
+    const SLOTS_AGENDA = [
+      { label: "Amanhã (Ter) • Manhã", hora: "08:30", status: "ocupado" },
+      { label: "Amanhã (Ter) • Tarde", hora: "14:00", status: "livre" },
+      { label: "Quarta (30/12) • Manhã", hora: "08:30", status: "livre" },
+      { label: "Quarta (30/12) • Tarde", hora: "14:00", status: "livre" },
+      { label: "Quinta (31/12) • Manhã", hora: "08:30", status: "livre" },
+      { label: "Sábado (02/01) • Manhã", hora: "09:00", status: "livre" }
+    ];
+    // =======================================================
+
+    let selecionados = [];
+    let horarioEscolhido = "";
+    let tipoPagamento = "prevenda";
+
+    // Renderiza agenda
+    document.getElementById("texto-chave-pix").innerText = SUA_CHAVE_PIX;
+    const agendaContainer = document.getElementById("agenda-container");
+    SLOTS_AGENDA.forEach((s) => {
+      const div = document.createElement("div");
+      div.className = `slot ${s.status === "ocupado" ? "ocupado" : ""}`;
+      div.innerHTML = `${s.label}<small>${s.status === "ocupado" ? "ESGOTADO" : `Livre • ${s.hora}`}</small>`;
+      if (s.status === "livre") {
+        div.onclick = () => {
+          document.querySelectorAll(".slot").forEach(el => el.classList.remove("active"));
+          div.classList.add("active");
+          horarioEscolhido = `${s.label} (${s.hora})`;
+          atualizarTotal();
+        };
+      }
+      agendaContainer.appendChild(div);
+    });
+
+    function setModo(modo) {
+      selecionados = [];
+      document.querySelectorAll(".option").forEach(el => el.classList.remove("active"));
+      document.getElementById("btn-casa").classList.toggle("active", modo === "casa");
+      document.getElementById("btn-empresa").classList.toggle("active", modo === "empresa");
+      document.getElementById("sec-casa").style.display = modo === "casa" ? "block" : "none";
+      document.getElementById("sec-empresa").style.display = modo === "empresa" ? "block" : "none";
+      atualizarTotal();
+    }
+
+    function toggleItem(el, nome, preco) {
+      el.classList.toggle("active");
+      const idx = selecionados.findIndex(i => i.nome === nome);
+      if (idx > -1) selecionados.splice(idx, 1);
+      else selecionados.push({ nome, preco });
+      atualizarTotal();
+    }
+
+    function setPagamento(tipo) {
+      tipoPagamento = tipo;
+      document.getElementById("pay-prevenda").classList.toggle("active", tipo === "prevenda");
+      document.getElementById("pay-nodia").classList.toggle("active", tipo === "nodia");
+      atualizarTotal();
+    }
+
+    function copiarPix() {
+      navigator.clipboard.writeText(SUA_CHAVE_PIX);
+      alert("Chave Pix copiada! Agora é só colar no app do seu banco e confirmar no WhatsApp.");
+    }
+
+    function atualizarTotal() {
+      const bruto = selecionados.reduce((acc, i) => acc + i.preco, 0);
+      const desconto = bruto >= 80 ? (tipoPagamento === "prevenda" ? 25 : 15) : 0;
+      const final = Math.max(0, bruto - desconto);
+      const sinal = Math.ceil(final / 2);
+
+      document.getElementById("valor-bruto").innerText = `Subtotal: R$ ${bruto}`;
+      document.getElementById("valor-final").innerText = bruto === 0 && selecionados.length > 0 ? "GRÁTIS" : `R$ ${final}`;
+
+      const pixBox = document.getElementById("pix-box");
+      if (tipoPagamento === "prevenda" && final > 0) {
+        pixBox.style.display = "block";
+        document.getElementById("valor-sinal").innerText = `Sinal de reserva (50% no Pix): R$ ${sinal} • Restante no dia: R$ ${final - sinal}`;
+      } else {
+        pixBox.style.display = "none";
+        document.getElementById("valor-sinal").innerText = desconto > 0
+          ? "Desconto de R$ 15 aplicado (pagamento no dia)"
+          : "Escolha um serviço e um horário acima";
+      }
+    }
+
+    async function enviarPedido() {
+      if (selecionados.length === 0) {
+        alert("Escolha pelo menos um serviço antes de confirmar!");
+        return;
+      }
+      if (!horarioEscolhido) {
+        alert("Escolha um dia e turno na agenda (Passo 2)!");
+        return;
+      }
+
+      const nome = document.getElementById("cliente-nome").value.trim() || "Cliente";
+      const bairro = document.getElementById("cliente-bairro").value.trim() || "Não informado";
+      const bruto = selecionados.reduce((acc, i) => acc + i.preco, 0);
+      const desconto = bruto >= 80 ? (tipoPagamento === "prevenda" ? 25 : 15) : 0;
+      const final = Math.max(0, bruto - desconto);
+      const sinal = Math.ceil(final / 2);
+
+      const listaTexto = selecionados.map(i => `• ${i.nome} (R$ ${i.preco})`).join("\n");
+      const textoPag = tipoPagamento === "prevenda" && final > 0
+        ? `⚡ *Pré-Venda Antecipada (R$ 25 OFF)* — Sinal Pix de *R$ ${sinal}* (Restante R$ ${final - sinal} no dia)`
+        : `🤝 *Pagamento no dia (R$ 15 OFF)* — Total *R$ ${final}*`;
+
+      const msgZap =
+`Olá Marcelo! Quero travar meu horário na *Casa Pronta — Limpeza & Cuidado* 🏡🐾
+
+*Cliente:* ${nome}
+*Bairro/Local:* ${bairro}
+*Horário escolhido:* ${horarioEscolhido}
+
+*Serviços:*
+${listaTexto}
+
+*Condição:* ${textoPag}
+*Total Final:* *R$ ${final}*`;
+
+      if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
+        const msgTele = `💰 AGENDAMENTO CASA PRONTA!\n👤 ${nome} (${bairro})\n📅 ${horarioEscolhido}\n💳 ${tipoPagamento === "prevenda" ? `PRÉ-VENDA (Sinal R$ ${sinal})` : "Pagar no dia"}\n💵 Total: R$ ${final}\n\n${listaTexto}`;
+        fetch(`https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: msgTele })
+        }).catch(() => {});
+      }
+
+      window.open(`https://wa.me{SEU_WHATSAPP}?text=${encodeURIComponent(msgZap)}`, "_blank");
+    }
+  </script>
+</body>
+</html>
